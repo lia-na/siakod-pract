@@ -1,4 +1,4 @@
-from algorithms.traversal import dfs_intervals
+from algorithms.traversal import dfs_intervals, is_nested
 
 
 class Catalog:
@@ -49,3 +49,47 @@ class Catalog:
 
         if category not in self.product_categories[product]:
             self.product_categories[product].append(category)
+
+
+            
+    def get_branch_products(self, category):
+        if not 0 <= category < len(self.categories):
+            raise IndexError("Invalid category")
+
+        result = []
+
+        for product in range(len(self.products)):
+            for attached in self.product_categories[product]:
+                if is_nested(attached, category, self.tin, self.tout):
+                    result.append(product)
+                    break
+
+        return result
+
+    def move_category(self, category, new_parent):
+        if not 0 <= category < len(self.categories):
+            raise IndexError("Invalid category")
+
+        if not 0 <= new_parent < len(self.categories):
+            raise IndexError("Invalid parent")
+
+        if category == 0:
+            return False
+
+        if is_nested(new_parent, category, self.tin, self.tout):
+            return False
+
+        old_parent = self.parents[category]
+
+        if old_parent == new_parent:
+            return True
+
+        self.children[old_parent].remove(category)
+        self.children[new_parent].append(category)
+        self.parents[category] = new_parent
+
+        self.update_intervals()
+
+        return True
+    
+            
