@@ -167,5 +167,76 @@ class TestCatalog(unittest.TestCase):
         self.assertEqual(catalog.get_branch_products(b), [product])
 
 
+
+
+    def test_nearest_category(self):
+        catalog = Catalog()
+
+        a = catalog.add_category("A", 0)
+        b = catalog.add_category("B", 0)
+        c = catalog.add_category("C", a)
+
+        product = catalog.add_product("P")
+
+        catalog.attach_product(product, c)
+        catalog.attach_product(product, b)
+
+        self.assertEqual(
+            catalog.nearest_attached_category(product, 0),
+            [0, b]
+        )
+
+    def test_category_path(self):
+        catalog = Catalog()
+
+        a = catalog.add_category("A", 0)
+        b = catalog.add_category("B", a)
+
+        product = catalog.add_product("P")
+        catalog.attach_product(product, b)
+
+        self.assertEqual(
+            catalog.nearest_attached_category(product, 0),
+            [0, a, b]
+        )
+
+    def test_category_not_found(self):
+        catalog = Catalog()
+
+        a = catalog.add_category("A", 0)
+        b = catalog.add_category("B", 0)
+
+        product = catalog.add_product("P")
+        catalog.attach_product(product, b)
+
+        self.assertIsNone(
+            catalog.nearest_attached_category(product, a)
+        )
+
+    def test_start_is_target(self):
+        catalog = Catalog()
+
+        product = catalog.add_product("P")
+        catalog.attach_product(product, 0)
+
+        self.assertEqual(
+            catalog.nearest_attached_category(product, 0),
+            [0]
+        )
+
+    def test_invalid_search_product(self):
+        catalog = Catalog()
+
+        with self.assertRaises(IndexError):
+            catalog.nearest_attached_category(10, 0)
+
+    def test_invalid_search_category(self):
+        catalog = Catalog()
+        product = catalog.add_product("P")
+
+        with self.assertRaises(IndexError):
+            catalog.nearest_attached_category(product, 10)
+
+
 if __name__ == "__main__":
     unittest.main()

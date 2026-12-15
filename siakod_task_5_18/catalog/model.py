@@ -1,4 +1,4 @@
-from algorithms.traversal import dfs_intervals, is_nested
+from algorithms.traversal import dfs_intervals, is_nested, bfs_path
 
 
 class Catalog:
@@ -51,7 +51,7 @@ class Catalog:
             self.product_categories[product].append(category)
 
 
-            
+
     def get_branch_products(self, category):
         if not 0 <= category < len(self.categories):
             raise IndexError("Invalid category")
@@ -91,5 +91,20 @@ class Catalog:
         self.update_intervals()
 
         return True
+
+
+    def nearest_attached_category(self, product, start):
+        if not 0 <= product < len(self.products):
+            raise IndexError("Invalid product")
+
+        if not 0 <= start < len(self.categories):
+            raise IndexError("Invalid category")
+
+        return bfs_path(
+            start,
+            lambda v: self.children[v],
+            lambda v: v in self.product_categories[product],
+            len(self.categories)
+        )   
     
             
